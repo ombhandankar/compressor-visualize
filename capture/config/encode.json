@@ -1,0 +1,27 @@
+{
+  "source": {
+    "name": "foreman_cif",
+    "url": "https://media.xiph.org/video/derf/y4m/foreman_cif.y4m",
+    "format": "y4m",
+    "width": 352,
+    "height": 288,
+    "chromaFormat": "420",
+    "frameCount": 2,
+    "fps": 30
+  },
+  "x264": {
+    "commit": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+    "profile": "main",
+    "qp": 28,
+    "preset": "medium",
+    "tune": "psnr",
+    "bframes": 0,
+    "weightp": 0,
+    "threads": 1,
+    "noScenecut": true,
+    "keyint": 250,
+    "merange": 16,
+    "subme": 7,
+    "cabac": true
+  }
+}
