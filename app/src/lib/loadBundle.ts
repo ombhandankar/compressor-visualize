@@ -1,15 +1,13 @@
 import type { JourneyBundle } from '../types/journey';
 import { assetUrl } from './assetUrl';
 
-const DEFAULT_BUNDLE_PATH = 'data/captured/journey.json';
-const FALLBACK_BUNDLE_PATH = 'data/fixture/journey.json';
+const CAPTURED_BUNDLE_PATH = 'data/captured/journey.json';
+const FIXTURE_BUNDLE_PATH = 'data/fixture/journey.json';
 
-export async function loadBundle(path = DEFAULT_BUNDLE_PATH): Promise<JourneyBundle> {
+async function fetchBundle(path: string): Promise<JourneyBundle | null> {
   const url = assetUrl(path);
-  let response = await fetch(url);
-  if (!response.ok && path === DEFAULT_BUNDLE_PATH) {
-    response = await fetch(assetUrl(FALLBACK_BUNDLE_PATH));
-  }
+  const response = await fetch(url);
+  if (response.status === 404) return null;
   if (!response.ok) {
     throw new Error(`Failed to load bundle from ${url}: ${response.status}`);
   }
@@ -18,4 +16,18 @@ export async function loadBundle(path = DEFAULT_BUNDLE_PATH): Promise<JourneyBun
     throw new Error('Incompatible or malformed journey bundle');
   }
   return data;
+}
+
+/** Prefer captured bundle when present; fall back to committed fixture. */
+export async function loadBundle(path?: string): Promise<JourneyBundle> {
+  if (path) {
+    const bundle = await fetchBundle(path);
+    if (!bundle) throw new Error(`Bundle not found: ${path}`);
+    return bundle;
+  }
+  const captured = await fetchBundle(CAPTURED_BUNDLE_PATH);
+  if (captured) return captured;
+  const fixture = await fetchBundle(FIXTURE_BUNDLE_PATH);
+  if (!fixture) throw new Error('No journey bundle found (captured or fixture)');
+  return fixture;
 }

@@ -12,17 +12,20 @@ const bundles = [
 ].filter((path) => existsSync(path));
 
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
-
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 const validate = ajv.compile(schema);
 
+let failed = false;
 for (const bundlePath of bundles) {
   const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'));
   if (!validate(bundle)) {
     console.error(`Bundle validation failed: ${bundlePath}`);
     console.error(ajv.errorsText(validate.errors, { separator: '\n' }));
-    process.exit(1);
+    failed = true;
+    continue;
   }
-  console.log(`Validated bundle: ${bundle.bundleId}`);
+  console.log(`Validated bundle: ${bundle.bundleId} (${bundlePath})`);
 }
+
+if (failed) process.exit(1);

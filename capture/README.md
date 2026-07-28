@@ -4,7 +4,12 @@ Offline tooling that produces versioned bundles consumed by `app/`. See `.cursor
 
 ## Status
 
-M0 scaffold implemented: pinned x264 with MB trace extension, foreman 2-frame encode, scout, decoder parity gate, web-projection bundle.
+M0 capture scaffold implemented (pinned x264 MB trace, foreman 2-frame encode, scout, decoder parity). M2a codec-math and offline distortion surface land in the captured web bundle.
+
+Committed web data:
+
+- `app/public/data/fixture/journey.json` — dev fallback
+- `app/public/data/captured/journey.json` — MB 189 capture + offline distortion surface
 
 ## Quick start
 
@@ -25,6 +30,21 @@ make docker-capture
 
 Requires Docker. Builds pinned x264 inside the image.
 
+## Distortion surface (Act II)
+
+Exhaustive luma SAD/SATD over a **±16 px** window at quarter-pel precision (129×129), anchored at MVP. Generated with validated codec-math in `app/src/codec/`. Labeled `origin: reproduced` — a teaching surface, not x264's search sequence.
+
+```bash
+# After a local encode in capture/output/run/
+python3 capture/scripts/distortion_surface.py capture/output/run
+```
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/yuv_io.py` | Raw YUV 4:2:0 helpers |
+| `scripts/distortion_surface.py` | Generate 129×129 SAD/SATD surface via `app` codec-math |
+| `scripts/generate-distortion-surface.sh` | Shell wrapper (vitest + `GENERATE_SURFACE_OUT`) |
+
 ## Artifacts
 
 | Path | Description |
@@ -34,6 +54,7 @@ Requires Docker. Builds pinned x264 inside the image.
 | `output/run/mbtrace.jsonl` | Per-MB encoder trace (JSONL) |
 | `output/scout.md` | Ranked P_L0_16x16 protagonist candidates |
 | `output/parity.json` | Staged parity gate results |
+| `output/run/offline-distortion-surface.json` | Act II cost surface |
 | `output/run/web-projection/journey.json` | Schema-validated web bundle |
 
 ## Encode settings

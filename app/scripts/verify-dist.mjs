@@ -14,9 +14,11 @@ if (!existsSync(join(dist, 'index.html'))) {
   fail('dist/index.html missing — run build first');
 }
 
-const bundleRel = 'data/fixture/journey.json';
-if (!existsSync(join(dist, bundleRel))) {
-  fail(`${bundleRel} not copied to dist`);
+const bundlePaths = ['data/fixture/journey.json', 'data/captured/journey.json'];
+for (const bundleRel of bundlePaths) {
+  if (!existsSync(join(dist, bundleRel))) {
+    fail(`${bundleRel} not copied to dist`);
+  }
 }
 
 for (let id = 0; id <= 11; id++) {

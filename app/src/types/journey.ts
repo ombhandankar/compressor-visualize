@@ -13,6 +13,25 @@ export interface FrameRef {
   assetPath?: string;
 }
 
+export interface OfflineDistortionSurface {
+  origin: 'reproduced' | 'captured';
+  description?: string;
+  referenceFrameIndex: number;
+  referenceKind: 'post-deblock-recon';
+  mvUnits: 'quarter-pel';
+  /** MVP — center of the ±16 px teaching search window. */
+  anchorMv: [number, number];
+  offsetRange: {
+    dx: [number, number];
+    dy: [number, number];
+  };
+  dimensions: { width: 129; height: 129 };
+  winnerMv?: [number, number];
+  /** Row-major SAD over the offset grid (dy outer, dx inner). */
+  sad: number[];
+  satd: number[];
+}
+
 export interface JourneyBundle {
   schemaVersion: '1';
   bundleId: string;
@@ -52,4 +71,5 @@ export interface JourneyBundle {
     uncompressedPayloadBits?: number;
   };
   assets?: Record<string, string>;
+  offlineDistortionSurface?: OfflineDistortionSurface;
 }

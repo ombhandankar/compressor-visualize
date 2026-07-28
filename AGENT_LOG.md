@@ -4,27 +4,26 @@ Handoff notes only. Product/technical spec lives in `.cursor/plans/`.
 
 ## Current state
 
-- **Branch:** `main`
-- **Milestone:** M0 capture scaffold complete; M1 shell + Act I on real foreman data (captured bundle)
-- **Blocking on human:** canonical macroblock pick — scout provisional winner **MB 189 @ (208,128)** (was fixture MB 247)
-- **Next:** m2a-codec-math parity tests, Act II stops 2–5, Playwright e2e
+- **Branch:** `feat/m0-distortion-surface-and-codec-math`
+- **Milestone:** M0 capture scaffold + distortion surface done; M2a codec-math complete; captured bundle committed (MB 189)
+- **Blocking on human:** canonical macroblock pick — scout provisional **MB 189 @ (208,128)** (fixture still MB 247)
+- **Next:** Act II stops 2–5 (cost surface UI), x264 search path + RD trace capture, Playwright e2e
 
 ## Milestones
 
 | ID | Status | Notes |
 |----|--------|-------|
-| schema-v1 | done | `capture/schema/journey-v1.schema.json` |
+| schema-v1 | done | `capture/schema/journey-v1.schema.json` (+ `offlineDistortionSurface`) |
 | fixture-bundle | done | `app/public/data/fixture/journey.json` (dev fallback) |
-| m0-capture | in progress | encode + trace + scout + decoder parity gate done; distortion surface + RD trace + JM still open |
+| m0-capture | in progress | encode/trace/scout/decoder parity done; **distortion surface done**; search path + RD + JM open |
+| m0-bundle | done | `app/public/data/captured/journey.json` with surface + PNG assets |
 | m1-shell | done | routing, shell, evidence panel, provenance badges |
 | act-i (0–1) | done | frame/grid/block + plane decomposition |
-| m2a-codec-math | not started | |
-| act-ii (2–5) | not started | placeholders render |
+| m2a-codec-math | done | `app/src/codec/` + CI fixtures + parity tests (MB 189 P-frame) |
+| act-ii (2–5) | not started | placeholders; cost surface data in captured bundle |
 | deploy | done | CI + Pages workflows |
 
-## Scout results (2026-07-28)
-
-Provisional P_L0_16x16 winner from foreman CIF P-frame (QP 28, x264 `b35605a`):
+## Scout results (foreman P-frame, QP 28)
 
 | rank | MB | pos | MV | residual SAD | notes |
 |------|-----|-----|-----|--------------|-------|
@@ -34,34 +33,41 @@ Provisional P_L0_16x16 winner from foreman CIF P-frame (QP 28, x264 `b35605a`):
 
 Full table: `capture/output/scout.md`
 
-## Parity gates (M0)
+## Parity gates (M0 / M2a)
 
 | Gate | Status |
 |------|--------|
 | Decoder (x264 dump vs FFmpeg) | **pass** — 0 luma diff both frames |
 | Residual identity (winner MB) | **pass** — max abs residual 13 |
-| Prediction parity (browser codec-math) | not started — needs m2a |
+| Prediction parity (browser codec-math) | **pass** — exact luma match MB 189; SAD 758 |
+| Offline distortion surface (winner cell) | **pass** — SAD 758, SATD 935 at MVP-centered grid |
 
 ## Decisions made
 
 - Pages base: `/compressor-visualize/`
+- Prediction reference = post-deblock x264 reconstructed frame
 - App loads `data/captured/journey.json` with fixture fallback
 - x264 trace via `X264_MBTRACE_PATH` env + `capture/third_party/x264-mbtrace/`
-- Foreman source: `https://media.xiph.org/video/derf/y4m/foreman_cif.y4m` (y4m, not raw yuv)
-- Evidence panel (not shrinking ledger) per audited plan
+- Foreman source: `https://media.xiph.org/video/derf/y4m/foreman_cif.y4m`
+- Codec parity fixtures under `app/src/codec/fixtures/`
+- Distortion surface: 129×129 quarter-pel SAD/SATD, MVP-anchored ±16 px, `origin: reproduced`
 
 ## Open issues
 
 1. **Foreman license** — verify Xiph notices before public release
 2. **Protagonist MB 189** — human editorial confirmation needed
-3. **M0 gaps** — 129×129 distortion surface, x264 search path, RD candidates, JM validation
+3. **M0 gaps** — x264 search path, RD candidates, JM validation
 4. **Scout dedupe** — trace JSONL may contain re-encode duplicates; scout keeps last row per MB
+5. **Surface generation perf** — full 129×129 grid ~4 min offline; CI tests winner cell only
 
 ## Commands
 
 ```bash
-# Capture (local)
+# Full capture (local)
 cd capture && pip install -r requirements.txt && make capture
+
+# Distortion surface only (after capture/output/run/ exists)
+python3 capture/scripts/distortion_surface.py capture/output/run
 
 # App verify
 cd app && npm ci && npm run validate:data && npm run typecheck && npm test -- --run && VITE_BASE_PATH=/compressor-visualize/ npm run build && npm run verify:dist
@@ -69,7 +75,6 @@ cd app && npm ci && npm run validate:data && npm run typecheck && npm test -- --
 
 ## Next agent
 
-1. `m2a-codec-math` — quarter-pel interpolation, prediction, residual, SAD/SATD + parity tests against `capture/output/run/mbtrace.jsonl`
-2. M0 analysis — offline distortion surface, search path capture
-3. Act II stops 2–5
-4. Playwright e2e with Pages-prefix static server
+1. Act II stops 2–5 — drag-to-search cost surface UI, quarter-pel stop, RD table, residual histograms
+2. M0 — x264 search path capture, RD candidate trace
+3. Playwright e2e with Pages-prefix static server
