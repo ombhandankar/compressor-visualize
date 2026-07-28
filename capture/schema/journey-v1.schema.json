@@ -101,9 +101,86 @@
         "type": "string",
         "pattern": "^[^/].*"
       }
+    },
+    "offlineDistortionSurface": {
+      "$ref": "#/$defs/offlineDistortionSurface"
     }
   },
   "$defs": {
+    "offlineDistortionSurface": {
+      "type": "object",
+      "required": [
+        "origin",
+        "referenceFrameIndex",
+        "referenceKind",
+        "mvUnits",
+        "anchorMv",
+        "offsetRange",
+        "dimensions",
+        "sad",
+        "satd"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": { "enum": ["reproduced", "captured"] },
+        "description": { "type": "string" },
+        "referenceFrameIndex": { "type": "integer", "minimum": 0 },
+        "referenceKind": { "const": "post-deblock-recon" },
+        "mvUnits": { "const": "quarter-pel" },
+        "anchorMv": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "offsetRange": {
+          "type": "object",
+          "required": ["dx", "dy"],
+          "additionalProperties": false,
+          "properties": {
+            "dx": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "dy": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "dimensions": {
+          "type": "object",
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "const": 129 },
+            "height": { "const": 129 }
+          }
+        },
+        "winnerMv": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sad": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 16641,
+          "maxItems": 16641
+        },
+        "satd": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 16641,
+          "maxItems": 16641
+        }
+      }
+    },
     "frameRef": {
       "type": "object",
       "required": ["width", "height", "lumaPreview"],
