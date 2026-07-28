@@ -1,22 +1,49 @@
 # Capture pipeline
 
-Offline tooling that produces versioned bundles consumed by `app/`. See the implementation plan in `.cursor/plans/`.
+Offline tooling that produces versioned bundles consumed by `app/`. See `.cursor/plans/macroblock_journey_implementation_f6048747.plan.md`.
 
 ## Status
 
-Not yet implemented. The app currently loads `app/public/data/fixture/journey.json`.
+M0 scaffold implemented: pinned x264 with MB trace extension, foreman 2-frame encode, scout, decoder parity gate, web-projection bundle.
 
-## Intended outputs
+## Quick start
 
-- `manifest.json` — provenance, hashes, tool versions
-- `canonical.264` — Annex B bitstream
-- Raw YUV planes and x264 `--dump-yuv` reconstruction
-- x264 encoder trace (prediction, residual, RD, search path)
-- `web-projection/journey.json` — validated against `schema/journey-v1.schema.json`
+```bash
+cd capture
+pip install -r requirements.txt
+make capture
+```
 
-## Next steps
+Outputs land in `capture/output/` and a validated bundle is copied to `app/public/data/captured/`.
 
-1. Dockerfile with pinned x264, FFmpeg, JM/CoFFEE
-2. Two-frame foreman encode with deterministic settings
-3. Scout script for P_L0_16x16 protagonist candidates
-4. Parity report (decoder → prediction → residual gates)
+## Docker (recommended for reproducibility)
+
+```bash
+cd capture
+make docker-capture
+```
+
+Requires Docker. Builds pinned x264 inside the image.
+
+## Artifacts
+
+| Path | Description |
+|------|-------------|
+| `output/run/canonical.264` | Annex B bitstream (2 frames) |
+| `output/run/recon.yuv` | x264 `--dump-yuv` post-deblock reconstruction |
+| `output/run/mbtrace.jsonl` | Per-MB encoder trace (JSONL) |
+| `output/scout.md` | Ranked P_L0_16x16 protagonist candidates |
+| `output/parity.json` | Staged parity gate results |
+| `output/run/web-projection/journey.json` | Schema-validated web bundle |
+
+## Encode settings
+
+Pinned in `config/encode.json`: foreman CIF, 2 frames, Main profile, QP 28, CABAC, no B-frames, `--weightp 0`, `--threads 1`, `merange=16`.
+
+## x264 instrumentation
+
+`third_party/x264-mbtrace/` adds JSONL tracing via `X264_MBTRACE_PATH`. Integrated at build time by `scripts/integrate_mbtrace.py`.
+
+## Human gate
+
+Scout emits a deterministic provisional winner; canonical protagonist copy requires editorial confirmation before locking.
