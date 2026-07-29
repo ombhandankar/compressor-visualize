@@ -4,10 +4,10 @@ Handoff notes only. Product/technical spec lives in `.cursor/plans/`.
 
 ## Current state
 
-- **Branch:** `main` (PR #4 merged — Act II Stops 2–3 on `main`; Stop 4 implemented locally)
-- **Milestone:** M0 capture + M2a codec-math done; **Act II complete (Stops 0–5)** — Part 1: Prediction shippable
+- **Branch:** `main` (Act II Stops 0–5 complete; **Stop 6** transform foundation local)
+- **Milestone:** M2b codec-math started — 4×4 integer transform + inverse; **Act III Stop 6** implemented locally
 - **Blocking on human:** canonical macroblock pick — scout provisional **MB 189 @ (208,128)** (fixture still MB 247)
-- **Next:** Playwright e2e, M0 mbtrace (search path + RD capture), Acts III–IV
+- **Next:** Stop 8 scan/syntax, M0 mbtrace (search path + RD capture), Stops 9–11
 
 ## Milestones
 
@@ -20,7 +20,9 @@ Handoff notes only. Product/technical spec lives in `.cursor/plans/`.
 | m1-shell | done | routing, shell, evidence panel, provenance badges |
 | act-i (0–1) | done | frame/grid/block + plane decomposition |
 | m2a-codec-math | done | `app/src/codec/` + CI fixtures + parity tests (MB 189 P-frame) |
-| act-ii (2–5) | done | Stops 2–3 merged (PR #4); Stops 4–5 local — RD table + residual / Part 1 recap |
+| m2b-codec-math | in progress | 4×4 transform + H.264 forward/inverse quant; scan/IQ/deblock open |
+| act-ii (2–5) | done | cost surface, quarter-pel, RD table, residual / Part 1 recap |
+| act-iii (6–7) | in progress | Stop 6 transform basis; Stop 7 QP sandbox (`origin: live`) |
 | deploy | done | CI + Pages workflows |
 
 ## Scout results (foreman P-frame, QP 28)
@@ -41,12 +43,17 @@ Full table: `capture/output/scout.md`
 | Residual identity (winner MB) | **pass** — max abs residual 13 |
 | Prediction parity (browser codec-math) | **pass** — exact luma match MB 189; SAD 758 |
 | Offline distortion surface (winner cell) | **pass** — SAD 758, SATD 935 at MVP-centered grid |
+| Transform round-trip (4×4 / 16×16) | **pass** — integer rounding within H.264 bounds |
+| Transform MB 189 stats (live) | **pass** — 249/256 nonzero pre-quant coeffs |
+| Quant sparsity (QP 28 vs 40, live) | **pass** — fewer nonzero levels at higher QP |
 
 ## Decisions made
 
 - Stop 2 loads reference luma from bundle PNG (`assets/ref-luma.png`) for live `predictInter16x16`; chroma uses dummy planes (luma-only distortion surface)
 - Stop 4 RD table: `resolveRdCandidateTable()` uses `bundle.rdCandidates` when present, else `buildReproducedRdCandidates()` with `origin: reproduced` and toy syntax+residual rate model (`app/src/lib/rdCandidates.ts`)
 - Stop 5 residual: `residualBlock` + paired histograms + amplification slider (`stop5Sandbox` persist); evidence panel shows residual SAD/SATD/max as separate lines — not bitstream savings
+- Stop 6 transform: `forwardTransform4x4` / `inverseTransform4x4` in `app/src/codec/transform.ts`; live coeffs from captured residual (`origin: live`); evidence panel adds nonzero coefficient count — separate from payload bits
+- Stop 7 quant: `forwardQuant4x4` / `inverseQuant4x4` in `app/src/codec/quant.ts` (normative H.264 tables, no trellis); `stop7Sandbox.qp` persists; evidence panel adds nonzero levels at active QP — not x264 parity
 - Shared `useRefPlanes` hook (`app/src/hooks/useRefPlanes.ts`) for Stops 2–5 ref-plane loading
 - Cost surface interaction state in Zustand `stop2Sandbox` (persist v2)
 - Pages base: `/compressor-visualize/`
@@ -80,9 +87,9 @@ cd app && npm ci && npm run validate:data && npm run typecheck && npm test -- --
 
 ## Next agent
 
-1. Playwright e2e with Pages-prefix static server
+1. Stop 8 — scan order + syntax inventory (needs capture)
 2. M0 — x264 search path capture, RD candidate trace (`rdCandidates` in bundle)
-3. Acts III–IV (Stops 6–11) — placeholders until transform/CABAC capture lands
+3. Stops 9–11 — CABAC bins, reconstruction loop
 
 ---
 

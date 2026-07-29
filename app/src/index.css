@@ -562,6 +562,79 @@ button[aria-pressed='true'] {
   margin-top: 0.45rem;
 }
 
+.stop6-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.stop6-intro p {
+  margin: 0 0 0.5rem;
+}
+
+.stop6-block-grid,
+.stop6-coeff-grid {
+  display: block;
+  max-width: 100%;
+}
+
+.stop6-basis-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stop6-residual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stop7-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.stop7-intro p {
+  margin: 0 0 0.5rem;
+}
+
+.stop7-qp-control label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.stop7-qp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stop7-qp-row input[type='range'] {
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+.stop7-reset-qp {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.stop7-recon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.stop7-panel-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 @media (max-width: 1000px) {
   .stop3-layout {
     grid-template-columns: 1fr;

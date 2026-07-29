@@ -9,6 +9,8 @@ import { Stop2Stage } from './Stop2Stage';
 import { Stop3Stage } from './Stop3Stage';
 import { Stop4Stage } from './Stop4Stage';
 import { Stop5Stage } from './Stop5Stage';
+import { Stop6Stage } from './Stop6Stage';
+import { Stop7Stage } from './Stop7Stage';
 
 const STOP_CONTENT: Record<number, { paragraphs: string[]; takeaway: string; previous?: string }> = {
   0: {
@@ -62,6 +64,24 @@ const STOP_CONTENT: Record<number, { paragraphs: string[]; takeaway: string; pre
       'Prediction hands off a structured residual correction. It does not emit final bits or shrink the evidence ledger.',
     previous: 'RD candidate table and x264’s mode choice',
   },
+  6: {
+    paragraphs: [
+      'The residual is still in the pixel domain — sixteen numbers per 4×4 patch, signed corrections on a grid.',
+      'H.264 applies a fixed 4×4 integer transform on each patch, rewriting those samples as coefficients on sixteen basis patterns. Same information, different coordinates.',
+    ],
+    takeaway:
+      'Transform is a change of basis, not compression yet — coefficients are still full-precision integers until quantization.',
+    previous: 'Amplified residual and Part 1 recap',
+  },
+  7: {
+    paragraphs: [
+      'Quantization maps each transform coefficient to a small integer level — dividing by a step size and rounding.',
+      'Coefficients smaller than half a step become zero. That is irreversible loss: the encoder deliberately throws away detail it thinks the eye will not miss.',
+    ],
+    takeaway:
+      'Quantization is the first lossy stage — fewer nonzero levels mean less to encode later, at the cost of reconstruction error.',
+    previous: 'Transform basis and coefficient tiles',
+  },
 };
 
 function PlaceholderStage({ stopId }: { stopId: number }) {
@@ -102,7 +122,11 @@ export function StopView() {
               ? Stop4Stage
               : stopId === 5
                 ? Stop5Stage
-                : () => <PlaceholderStage stopId={stopId} />;
+                : stopId === 6
+                  ? Stop6Stage
+                  : stopId === 7
+                    ? Stop7Stage
+                    : () => <PlaceholderStage stopId={stopId} />;
 
   return (
     <main className="stop-layout">
@@ -133,6 +157,14 @@ export function StopView() {
           ) : stopId === 5 ? (
             <p className="interaction-hint">
               Drag the amplification slider to visualize the residual. Compare source vs residual histograms.
+            </p>
+          ) : stopId === 6 ? (
+            <p className="interaction-hint">
+              Select a 4×4 residual block and inspect its coefficient tile. Explore the basis pattern gallery.
+            </p>
+          ) : stopId === 7 ? (
+            <p className="interaction-hint">
+              Drag the QP slider and watch levels go to zero. Compare residual, reconstruction, and quantization error.
             </p>
           ) : stopId === 0 ? (
             <p className="interaction-hint">Use the view buttons to move from frame → grid → our block.</p>
