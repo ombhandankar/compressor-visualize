@@ -5,6 +5,8 @@ import { getStop } from '../lib/routes';
 import { useJourneyStore, bundleOrigin } from '../store/journeyStore';
 import { Stop0Stage } from './Stop0Stage';
 import { Stop1Stage } from './Stop1Stage';
+import { Stop2Stage } from './Stop2Stage';
+import { Stop3Stage } from './Stop3Stage';
 
 const STOP_CONTENT: Record<number, { paragraphs: string[]; takeaway: string; previous?: string }> = {
   0: {
@@ -21,6 +23,24 @@ const STOP_CONTENT: Record<number, { paragraphs: string[]; takeaway: string; pre
     ],
     takeaway: 'Before any prediction or transform, the block is already a structured array of samples.',
     previous: 'One 16×16 region highlighted in the frame',
+  },
+  2: {
+    paragraphs: [
+      'The encoder already decoded the previous frame. That reconstruction — not the original camera pixels — is the reference for motion search.',
+      'For each candidate motion vector, it copies a 16×16 patch from the reference and measures how wrong the guess is. Lower distortion means a better match.',
+    ],
+    takeaway:
+      'Motion estimation is a search over “where did this block come from?” — measured as distortion against the current block, not as bits saved yet.',
+    previous: 'Y / Cb / Cr sample arrays for our macroblock',
+  },
+  3: {
+    paragraphs: [
+      'Motion vectors are stored in quarter-pel units — four steps per integer pixel. The encoder can point between the samples of the decoded reference frame.',
+      'For our block, x264’s winner lands on an integer column but a fractional row. Snapping to the nearest integer-pel position would worsen the match.',
+    ],
+    takeaway:
+      'Sub-pixel interpolation lets the predictor copy blended reference values, not just whole pixels — at the cost of more search positions and filtering.',
+    previous: 'Cost surface search and x264’s chosen motion vector',
   },
 };
 
@@ -50,7 +70,15 @@ export function StopView() {
   }
 
   const Stage =
-    stopId === 0 ? Stop0Stage : stopId === 1 ? Stop1Stage : () => <PlaceholderStage stopId={stopId} />;
+    stopId === 0
+      ? Stop0Stage
+      : stopId === 1
+        ? Stop1Stage
+        : stopId === 2
+          ? Stop2Stage
+          : stopId === 3
+            ? Stop3Stage
+            : () => <PlaceholderStage stopId={stopId} />;
 
   return (
     <main className="stop-layout">
@@ -65,6 +93,15 @@ export function StopView() {
         interaction={
           stopId === 1 ? (
             <p className="interaction-hint">Toggle Y, Cb, Cr and hover or tab through the 4×4 detail tile.</p>
+          ) : stopId === 2 ? (
+            <p className="interaction-hint">
+              Drag the cost surface or use arrow keys (Shift for faster steps). Lock in a vector, then reveal x264&apos;s
+              choice.
+            </p>
+          ) : stopId === 3 ? (
+            <p className="interaction-hint">
+              Compare integer-pel rounding vs x264&apos;s fractional winner. Inspect the sub-pixel axis diagram.
+            </p>
           ) : stopId === 0 ? (
             <p className="interaction-hint">Use the view buttons to move from frame → grid → our block.</p>
           ) : undefined

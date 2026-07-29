@@ -66,6 +66,13 @@ export interface JourneyBundle {
     luma: number[];
     chroma: { cb: number[]; cr: number[] };
     skippedNeighborAddress?: number;
+    mv?: [number, number];
+    mvp?: [number, number];
+    mvd?: [number, number];
+    refIndex?: number;
+    residualSad?: number;
+    satd?: number;
+    maxAbsResidual?: number;
   };
   evidence?: {
     uncompressedPayloadBits?: number;
