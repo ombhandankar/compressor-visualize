@@ -16,7 +16,7 @@ function AppRoutes() {
 
   useEffect(() => {
     loadBundle()
-      .then(setBundle)
+      .then(({ bundle, root }) => setBundle(bundle, root))
       .catch((err: unknown) => {
         setBundleError(err instanceof Error ? err.message : String(err));
       });

@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { BundleRoot } from '../lib/bundleAssets';
+import type { DistortionMetric } from '../lib/distortionSurface';
 import type { JourneyBundle, ProvenanceOrigin } from '../types/journey';
 
 interface SandboxState {
@@ -7,13 +9,24 @@ interface SandboxState {
   gridZoom: number;
 }
 
+export interface Stop2SandboxState {
+  metric: DistortionMetric;
+  cursorMv: [number, number] | null;
+  committedMv: [number, number] | null;
+  revealed: boolean;
+}
+
 interface JourneyState {
   bundle: JourneyBundle | null;
+  bundleRoot: BundleRoot | null;
   bundleError: string | null;
   sandboxByStop: Record<string, SandboxState>;
+  stop2Sandbox: Stop2SandboxState;
   completedCheckpoints: string[];
   deviatedFromCanonical: boolean;
-  setBundle: (bundle: JourneyBundle) => void;
+  setBundle: (bundle: JourneyBundle, root?: BundleRoot) => void;
+  getStop2Sandbox: () => Stop2SandboxState;
+  setStop2Sandbox: (patch: Partial<Stop2SandboxState>) => void;
   setBundleError: (error: string | null) => void;
   getSandbox: (stopId: number) => SandboxState;
   setSandbox: (stopId: number, patch: Partial<SandboxState>) => void;
@@ -27,15 +40,34 @@ const defaultSandbox = (): SandboxState => ({
   gridZoom: 1,
 });
 
+const defaultStop2Sandbox = (): Stop2SandboxState => ({
+  metric: 'sad',
+  cursorMv: null,
+  committedMv: null,
+  revealed: false,
+});
+
 export const useJourneyStore = create<JourneyState>()(
   persist(
     (set, get) => ({
       bundle: null,
+      bundleRoot: null,
       bundleError: null,
       sandboxByStop: {},
+      stop2Sandbox: defaultStop2Sandbox(),
       completedCheckpoints: [],
       deviatedFromCanonical: false,
-      setBundle: (bundle) => set({ bundle, bundleError: null }),
+      setBundle: (bundle, root) =>
+        set({
+          bundle,
+          bundleRoot: root ?? (bundle.provenance.origin === 'fixture' ? 'fixture' : 'captured'),
+          bundleError: null,
+        }),
+      getStop2Sandbox: () => get().stop2Sandbox,
+      setStop2Sandbox: (patch) =>
+        set((state) => ({
+          stop2Sandbox: { ...state.stop2Sandbox, ...patch },
+        })),
       setBundleError: (bundleError) => set({ bundleError }),
       getSandbox: (stopId) => get().sandboxByStop[String(stopId)] ?? defaultSandbox(),
       setSandbox: (stopId, patch) =>
@@ -55,14 +87,33 @@ export const useJourneyStore = create<JourneyState>()(
       resetToCanonical: () =>
         set({
           sandboxByStop: {},
+          stop2Sandbox: defaultStop2Sandbox(),
           deviatedFromCanonical: false,
         }),
     }),
     {
       name: 'macroblock-journey-v1',
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<Pick<JourneyState, 'sandboxByStop' | 'stop2Sandbox' | 'completedCheckpoints' | 'deviatedFromCanonical'>>;
+        if (version < 2) {
+          return {
+            sandboxByStop: state.sandboxByStop ?? {},
+            stop2Sandbox: defaultStop2Sandbox(),
+            completedCheckpoints: state.completedCheckpoints ?? [],
+            deviatedFromCanonical: state.deviatedFromCanonical ?? false,
+          };
+        }
+        return {
+          sandboxByStop: state.sandboxByStop ?? {},
+          stop2Sandbox: state.stop2Sandbox ?? defaultStop2Sandbox(),
+          completedCheckpoints: state.completedCheckpoints ?? [],
+          deviatedFromCanonical: state.deviatedFromCanonical ?? false,
+        };
+      },
       partialize: (state) => ({
         sandboxByStop: state.sandboxByStop,
+        stop2Sandbox: state.stop2Sandbox,
         completedCheckpoints: state.completedCheckpoints,
         deviatedFromCanonical: state.deviatedFromCanonical,
       }),
