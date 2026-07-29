@@ -7,6 +7,8 @@ import { Stop0Stage } from './Stop0Stage';
 import { Stop1Stage } from './Stop1Stage';
 import { Stop2Stage } from './Stop2Stage';
 import { Stop3Stage } from './Stop3Stage';
+import { Stop4Stage } from './Stop4Stage';
+import { Stop5Stage } from './Stop5Stage';
 
 const STOP_CONTENT: Record<number, { paragraphs: string[]; takeaway: string; previous?: string }> = {
   0: {
@@ -41,6 +43,24 @@ const STOP_CONTENT: Record<number, { paragraphs: string[]; takeaway: string; pre
     takeaway:
       'Sub-pixel interpolation lets the predictor copy blended reference values, not just whole pixels — at the cost of more search positions and filtering.',
     previous: 'Cost surface search and x264’s chosen motion vector',
+  },
+  4: {
+    paragraphs: [
+      'A macroblock is not only “which motion vector?” — the encoder first chooses a mode: skip, an inter partition, or intra.',
+      'Each candidate gets a distortion score and a rate estimate. Lagrange cost J = D + λR trades match quality against bits to signal the choice.',
+    ],
+    takeaway:
+      'Mode decision is rate–distortion optimization over a small menu of candidates — x264 picked P_L0_16x16 here, not skip and not a finer partition.',
+    previous: 'Quarter-pel winner vs integer-pel rounding',
+  },
+  5: {
+    paragraphs: [
+      'Subtract the prediction from the current block and you get the residual — the correction motion compensation did not explain.',
+      'Those values are often small and clustered near zero. That is what later transform and quantization stages compress — but nothing has been discarded yet.',
+    ],
+    takeaway:
+      'Prediction hands off a structured residual correction. It does not emit final bits or shrink the evidence ledger.',
+    previous: 'RD candidate table and x264’s mode choice',
   },
 };
 
@@ -78,7 +98,11 @@ export function StopView() {
           ? Stop2Stage
           : stopId === 3
             ? Stop3Stage
-            : () => <PlaceholderStage stopId={stopId} />;
+            : stopId === 4
+              ? Stop4Stage
+              : stopId === 5
+                ? Stop5Stage
+                : () => <PlaceholderStage stopId={stopId} />;
 
   return (
     <main className="stop-layout">
@@ -101,6 +125,14 @@ export function StopView() {
           ) : stopId === 3 ? (
             <p className="interaction-hint">
               Compare integer-pel rounding vs x264&apos;s fractional winner. Inspect the sub-pixel axis diagram.
+            </p>
+          ) : stopId === 4 ? (
+            <p className="interaction-hint">
+              Compare evaluated vs pruned rows. Rate estimates use a labeled toy model — not CABAC bit counts.
+            </p>
+          ) : stopId === 5 ? (
+            <p className="interaction-hint">
+              Drag the amplification slider to visualize the residual. Compare source vs residual histograms.
             </p>
           ) : stopId === 0 ? (
             <p className="interaction-hint">Use the view buttons to move from frame → grid → our block.</p>

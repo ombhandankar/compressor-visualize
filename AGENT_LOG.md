@@ -4,10 +4,10 @@ Handoff notes only. Product/technical spec lives in `.cursor/plans/`.
 
 ## Current state
 
-- **Branch:** `feat/m0-distortion-surface-and-codec-math` (Act II work in progress)
-- **Milestone:** M0 capture + M2a codec-math done; **Act II Stop 2** — cost surface heatmap + drag-to-search + live prediction preview
+- **Branch:** `main` (PR #4 merged — Act II Stops 2–3 on `main`; Stop 4 implemented locally)
+- **Milestone:** M0 capture + M2a codec-math done; **Act II complete (Stops 0–5)** — Part 1: Prediction shippable
 - **Blocking on human:** canonical macroblock pick — scout provisional **MB 189 @ (208,128)** (fixture still MB 247)
-- **Next:** Act II stops 4–5 (RD table, residual histograms), merge feature branch, x264 search path capture, Playwright e2e
+- **Next:** Playwright e2e, M0 mbtrace (search path + RD capture), Acts III–IV
 
 ## Milestones
 
@@ -20,7 +20,7 @@ Handoff notes only. Product/technical spec lives in `.cursor/plans/`.
 | m1-shell | done | routing, shell, evidence panel, provenance badges |
 | act-i (0–1) | done | frame/grid/block + plane decomposition |
 | m2a-codec-math | done | `app/src/codec/` + CI fixtures + parity tests (MB 189 P-frame) |
-| act-ii (2–5) | in progress | **Stops 2–3 done** — cost surface + quarter-pel integer vs fractional comparison; stops 4–5 open |
+| act-ii (2–5) | done | Stops 2–3 merged (PR #4); Stops 4–5 local — RD table + residual / Part 1 recap |
 | deploy | done | CI + Pages workflows |
 
 ## Scout results (foreman P-frame, QP 28)
@@ -45,7 +45,10 @@ Full table: `capture/output/scout.md`
 ## Decisions made
 
 - Stop 2 loads reference luma from bundle PNG (`assets/ref-luma.png`) for live `predictInter16x16`; chroma uses dummy planes (luma-only distortion surface)
-- Cost surface interaction state persisted per-stop in Zustand (`stop2` sandbox)
+- Stop 4 RD table: `resolveRdCandidateTable()` uses `bundle.rdCandidates` when present, else `buildReproducedRdCandidates()` with `origin: reproduced` and toy syntax+residual rate model (`app/src/lib/rdCandidates.ts`)
+- Stop 5 residual: `residualBlock` + paired histograms + amplification slider (`stop5Sandbox` persist); evidence panel shows residual SAD/SATD/max as separate lines — not bitstream savings
+- Shared `useRefPlanes` hook (`app/src/hooks/useRefPlanes.ts`) for Stops 2–5 ref-plane loading
+- Cost surface interaction state in Zustand `stop2Sandbox` (persist v2)
 - Pages base: `/compressor-visualize/`
 - Prediction reference = post-deblock x264 reconstructed frame
 - App loads `data/captured/journey.json` with fixture fallback
@@ -77,9 +80,9 @@ cd app && npm ci && npm run validate:data && npm run typecheck && npm test -- --
 
 ## Next agent
 
-1. Act II stops 3–5 — quarter-pel stop, RD table, residual histograms
-2. M0 — x264 search path capture, RD candidate trace
-3. Playwright e2e with Pages-prefix static server
+1. Playwright e2e with Pages-prefix static server
+2. M0 — x264 search path capture, RD candidate trace (`rdCandidates` in bundle)
+3. Acts III–IV (Stops 6–11) — placeholders until transform/CABAC capture lands
 
 ---
 
@@ -101,12 +104,14 @@ Update `AGENT_LOG.md` as you work: milestones, issues, decisions only — not pl
 
 - **M1 shell:** Vite/React/TS app in `app/` — pipeline rail, evidence panel, protagonist panel, provenance badges, Zustand persistence, React Router with GitHub Pages deep-link stubs
 - **Act I (Stops 0–1):** frame → grid → block; plane decomposition with 4:2:0 explanation
-- **M0 capture scaffold (PR #2):** `capture/` — encode, scout, decoder parity, `bundle.py` → `app/public/data/captured/`
-- **M2a codec-math (PR #3, branch `feat/m0-distortion-surface-and-codec-math`):** `app/src/codec/` — normative luma/chroma quarter-pel interpolation, prediction, residual, SAD/SATD; parity tests
+- **M0 capture scaffold (merged PR #2):** `capture/` — encode, scout, decoder parity, `bundle.py` → `app/public/data/captured/`
+- **M2a codec-math (merged PR #3):** `app/src/codec/` — normative luma/chroma quarter-pel interpolation, prediction, residual, SAD/SATD; parity tests
 - **M0 distortion surface:** 129×129 MVP-anchored SAD/SATD grid in `offlineDistortionSurface`
 - **Captured bundle:** `app/public/data/captured/journey.json` — MB 189, motion fields, distortion surface, PNG assets
-- **Act II Stop 2–3 (uncommitted):** cost surface; quarter-pel comparison with `useRefPlanes` hook
-- **CI/deploy:** `.github/workflows/ci.yml` and `deploy.yml`
+- **Act II Stop 2 (merged PR #4):** cost-surface Canvas heatmap, drag/keyboard search, live `predictInter16x16` preview, lock-in + reveal x264 winner MV
+- **Act II Stop 3 (merged PR #4):** quarter-pel teaching — integer-pel vs fractional winner SAD comparison, sub-pixel axis diagram, side-by-side previews
+- **Act II Stop 4 (local):** RD candidate table — skip / MVP inter / x264 winner / pruned partitions; reproduced fallback with provenance badge; schema slot `rdCandidates` ready for mbtrace
+- **Act II Stop 5 (local):** residual block + amplification slider, paired histograms, Part 1 recap; evidence panel residual stats
 
 ### M2a codec API (use in Act II)
 
@@ -119,70 +124,71 @@ Key exports from `app/src/codec/index.ts`:
 
 Bundle field: `bundle.offlineDistortionSurface` — 129×129 `sad`/`satd`, `anchorMv` (MVP), `winnerMv`, `origin: "reproduced"`.
 
-Shared app libs from Stop 2:
+Shared Act II app libs:
 
+- `app/src/hooks/useRefPlanes.ts` — load post-deblock ref luma from bundle PNG
 - `app/src/lib/bundleAssets.ts` — `bundleAssetUrl`, `loadLumaPlaneFromPng`, `refFrameAssetPath`
-- `app/src/lib/distortionSurface.ts` — grid index ↔ MV offset helpers, `surfaceMetricValue`
-- `app/src/components/CostSurfaceCanvas.tsx`, `MacroblockPairPreview.tsx`
+- `app/src/lib/distortionSurface.ts` — grid helpers, `surfaceMetricValue`, `nearestIntegerPelMv`, `qpelFraction`
+- `app/src/components/CostSurfaceCanvas.tsx`, `MacroblockPairPreview.tsx`, `QuarterPelAxisCanvas.tsx`
 - Zustand `stop2Sandbox` (persist v2), `bundleRoot` on load
+- `app/src/lib/rdCandidates.ts` — `resolveRdCandidateTable()`, `buildReproducedRdCandidates()` (Stop 4)
+- **CI/deploy:** `.github/workflows/ci.yml` and `deploy.yml`; live site at https://ombhandankar.github.io/compressor-visualize/journey/0
 
 ### What's NOT done (priority order)
 
-1. **Act II Stop 3** — ~~quarter-pel teaching~~ **done**
-2. **Act II Stop 4** — RD candidate table: evaluated/pruned modes with distortion + rate estimate; use captured trace when available, else **reproduced** fallback table with provenance badge
-3. **Act II Stop 5** — residual after winner prediction: `residualBlock`, paired histograms (source vs residual), amplification slider; recap that Part 1 ends here — no final bits yet
-4. **M0 analysis (remaining)** — x264 search path capture, RD candidate capture from mbtrace
-5. **Playwright e2e** — Pages-prefix static server, deep-link reload tests
-6. **Merge PR** — Stop 2+ work on `feat/m0-distortion-surface-and-codec-math` is local/uncommitted; land before or with Act II continuation
+1. **Playwright e2e** — Pages-prefix static server, deep-link reload tests
+2. **M0 analysis (remaining)** — x264 search path capture, RD candidate capture from mbtrace
+3. **Acts III–IV (Stops 6–11)** — transform, quantization, CABAC, reconstruction (placeholders)
 
-Stops 6–11 remain placeholders until Acts III–IV.
+Stops 6–11 remain placeholders until Acts III–IV. **Part 1: Prediction (Stops 0–5) is complete in the app.**
+
+### Suggested first task
+
+**Playwright e2e** — Pages-prefix static server and deep-link reload tests.
 
 ---
 
 ### Hard constraints (do not violate)
 
 - Prediction reference = **post-deblock x264 reconstructed frame**, not source YUV
-- **No exact per-syntax-element CABAC bit claims**
-- **Evidence panel** tracks distinct measures — never pretend prediction shrinks the bitstream
+- **No exact per-syntax-element CABAC bit claims** — captured bins/estimates + labeled toy arithmetic model for intuition
+- **Evidence panel** tracks distinct measures (3072-bit payload benchmark, residual stats, coder estimates, frame bytes) — never pretend prediction shrinks the bitstream
 - Distortion surface is **`origin: reproduced`** — teaching grid, not x264's actual search sequence
-- Bundle validation is **build-time only** (`npm run validate:data`)
+- Bundle validation is **build-time only** (`npm run validate:data`); browser does not bundle Ajv
 - Pages base path: `/compressor-visualize/` — use `import.meta.env.BASE_URL` / `assetUrl()`
+- Human gate: macroblock selection needs editorial confirmation before locking canonical copy
 - **Do not commit** `.cursor/plans/`, `capture/output/`, or regenerate codec fixture binaries unnecessarily
 
 ---
 
-### Stop 3 design notes (next task)
+### Stop 4 design notes (next task)
 
-- MB 189 winner MV: **(-32, 3)** qpel = **(-8.00, +0.75) px** — integer on X, fractional on Y
-- Compare nearest integer-pel MV **(-32, 4)** (or both axes rounded) using precomputed surface SAD + live `predictInter16x16`
-- Explain normative 6-tap half-pel filtering + quarter-pel averaging (see `codec/interpolate.ts`, `codec/motion.ts`)
-- Reuse ref-luma PNG loader; extract shared `useRefLumaPlane` hook if Stop 2 and 3 duplicate loading logic
-
-### Stop 4 design notes
-
-- Schema slot: `rdCandidates` (not in bundle yet) — capture work or ship reproduced table for P_L0_16x16 vs skipped neighbor / other partitions
-- Table columns: candidate, distortion, rate estimate, J = D + λR, selected/pruned status; label `origin: reproduced` until mbtrace lands
+- Schema slot: `rdCandidates` (not in bundle yet) — capture work or ship reproduced table
+- Candidates: P_L0_16x16 winner vs skipped neighbor MB 188 / other plausible modes for MB 189
+- Table columns: candidate, distortion (SAD/SATD), rate estimate, J = D + λR, selected/pruned status
+- Label `origin: reproduced` until mbtrace lands
 
 ### Stop 5 design notes
 
-- Use captured `protagonist.residualSad`, `maxAbsResidual`; compute residual live via `residualBlock(protagonist.luma, prediction.luma)`
-- Histogram of residual sample values + source; amplification control for visualizing small residuals
+- Use captured `protagonist.residualSad`, `maxAbsResidual`; compute residual via `residualBlock(protagonist.luma, prediction.luma)`
+- Paired histograms (source vs residual); amplification control for small residuals
 - Evidence panel: add residual stats as **separate** line items (not bitstream savings)
+- End Part 1 recap: prediction produces a correction easier to encode — not final bits
 
 ---
 
 ### Scout / protagonist
 
-Captured bundle uses **MB 189 @ (208,128)**, MV **(-32, 3)**, residual SAD **758**. Fixture fallback MB 247 lacks distortion surface.
+Captured bundle uses **MB 189 @ (208,128)**, MV **(-32, 3)**, MVP **(-35, 4)**, residual SAD **758**, SATD **935**. Fixture fallback MB 247 lacks distortion surface.
 
 ### Parity gates
 
 | Gate | Status |
 |------|--------|
-| Decoder | pass |
-| Residual identity | pass — max abs 13 |
-| Prediction parity | pass — SAD 758 |
-| Offline surface winner cell | pass — SAD 758, SATD 935 |
+| Decoder (x264 dump vs FFmpeg) | pass |
+| Residual identity (winner MB) | pass — max abs 13 |
+| Prediction parity (browser codec-math) | pass — SAD 758 |
+| Offline distortion surface (winner cell) | pass — SAD 758, SATD 935 |
 
 ### Verify before you finish
 
@@ -191,8 +197,8 @@ cd app && npm ci && npm run validate:data && npm run typecheck && npm test -- --
 VITE_BASE_PATH=/compressor-visualize/ npm run build && npm run verify:dist
 ```
 
-Expected: 12+ tests, both bundles validate.
+Expected: 21 tests (routes + codec parity + distortion surface + coord helpers + RD + residual stats), both bundles validate.
 
 ### Suggested first task
 
-**Stop 4** — RD candidate table with reproduced fallback until mbtrace capture lands.
+**Playwright e2e** — Pages-prefix static server and deep-link reload tests.
