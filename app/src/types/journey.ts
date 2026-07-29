@@ -13,6 +13,33 @@ export interface FrameRef {
   assetPath?: string;
 }
 
+export type RdCandidateStatus = 'selected' | 'evaluated' | 'pruned';
+
+export interface RdCandidateRow {
+  id: string;
+  label: string;
+  detail?: string;
+  sad: number | null;
+  satd: number | null;
+  syntaxRate: number;
+  residualRateEst: number;
+  rateEstimate: number;
+  rdCost: number;
+  status: RdCandidateStatus;
+  mv?: [number, number];
+  mvd?: [number, number];
+}
+
+export interface RdCandidateTable {
+  origin: 'reproduced' | 'captured';
+  lambda: number;
+  lambdaNote: string;
+  rateModel: string;
+  rateModelNote: string;
+  distortionPrimary: 'sad' | 'satd';
+  candidates: RdCandidateRow[];
+}
+
 export interface OfflineDistortionSurface {
   origin: 'reproduced' | 'captured';
   description?: string;
@@ -79,4 +106,5 @@ export interface JourneyBundle {
   };
   assets?: Record<string, string>;
   offlineDistortionSurface?: OfflineDistortionSurface;
+  rdCandidates?: RdCandidateTable;
 }

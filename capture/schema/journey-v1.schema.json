@@ -104,9 +104,69 @@
     },
     "offlineDistortionSurface": {
       "$ref": "#/$defs/offlineDistortionSurface"
+    },
+    "rdCandidates": {
+      "$ref": "#/$defs/rdCandidates"
     }
   },
   "$defs": {
+    "rdCandidates": {
+      "type": "object",
+      "required": ["origin", "lambda", "lambdaNote", "rateModel", "rateModelNote", "distortionPrimary", "candidates"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": { "enum": ["reproduced", "captured"] },
+        "lambda": { "type": "number", "minimum": 0 },
+        "lambdaNote": { "type": "string" },
+        "rateModel": { "type": "string" },
+        "rateModelNote": { "type": "string" },
+        "distortionPrimary": { "enum": ["sad", "satd"] },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/rdCandidateRow" }
+        }
+      }
+    },
+    "rdCandidateRow": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "sad",
+        "satd",
+        "syntaxRate",
+        "residualRateEst",
+        "rateEstimate",
+        "rdCost",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "detail": { "type": "string" },
+        "sad": { "type": ["integer", "null"], "minimum": 0 },
+        "satd": { "type": ["integer", "null"], "minimum": 0 },
+        "syntaxRate": { "type": "integer", "minimum": 0 },
+        "residualRateEst": { "type": "integer", "minimum": 0 },
+        "rateEstimate": { "type": "integer", "minimum": 0 },
+        "rdCost": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["selected", "evaluated", "pruned"] },
+        "mv": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "mvd": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
     "offlineDistortionSurface": {
       "type": "object",
       "required": [

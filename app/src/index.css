@@ -397,6 +397,171 @@ button[aria-pressed='true'] {
   max-width: 100%;
 }
 
+.stop4-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.stop4-intro p {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.stop4-meta {
+  margin-top: 0.25rem;
+}
+
+.stop4-rate-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  max-width: 42rem;
+}
+
+.stop4-table-wrap {
+  overflow-x: auto;
+}
+
+.stop4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop4-table th,
+.stop4-table td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.stop4-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.stop4-selected-row {
+  background: #1e2a38;
+  outline: 1px solid var(--accent-dim);
+}
+
+.stop4-pruned-row {
+  color: var(--muted);
+}
+
+.stop4-row-detail {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+  font-weight: 400;
+}
+
+.stop4-rate-breakdown {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.stop4-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stop4-status-selected {
+  color: var(--captured);
+}
+
+.stop4-status-evaluated {
+  color: var(--accent);
+}
+
+.stop4-status-pruned {
+  color: var(--muted);
+}
+
+.stop5-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.stop5-formula {
+  margin: 0;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop5-residual-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.residual-block-canvas {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.stop5-amp-control {
+  flex: 1;
+  min-width: 180px;
+  font-size: 0.9rem;
+}
+
+.stop5-amp-control label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.stop5-amp-control input[type='range'] {
+  width: 100%;
+  max-width: 220px;
+}
+
+.stop5-amp-control output {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.residual-histogram-canvas {
+  max-width: 100%;
+}
+
+.stop5-recap {
+  margin-top: 0.5rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(135deg, #1a2433 0%, #1e2a22 100%);
+  border: 1px solid var(--captured);
+  border-radius: 8px;
+}
+
+.stop5-recap-heading {
+  margin: 0 0 0.65rem;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--captured);
+}
+
+.stop5-recap-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.stop5-recap-list li + li {
+  margin-top: 0.45rem;
+}
+
 @media (max-width: 1000px) {
   .stop3-layout {
     grid-template-columns: 1fr;
